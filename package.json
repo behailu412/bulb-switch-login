@@ -1,0 +1,24 @@
+{
+  "name": "lumen-light-switch-auth",
+  "version": "1.0.0",
+  "description": "Interactive physics-driven Edison light bulb switch paired with a 3D circular sign-in and sign-up portal.",
+  "main": "server.js",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "check": "node -e \"const fs=require('fs'),cp=require('child_process');['server.js',...fs.readdirSync('src').map(f=>'src/'+f)].forEach(f=>cp.execFileSync(process.execPath,['--check',f],{stdio:'inherit'}));JSON.parse(fs.readFileSync('vercel.json','utf8'));console.log('All syntax and config checks passed.');\""
+  },
+  "keywords": [
+    "login",
+    "signup",
+    "canvas",
+    "physics",
+    "lighting",
+    "3d-ui",
+    "vercel"
+  ],
+  "license": "MIT"
+}

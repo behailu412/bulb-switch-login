@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lumen — Interactive Light Switch Auth</title>
+  <meta
+    name="description"
+    content="An interactive physics-driven Edison light bulb switch paired with a 3D circular sign-in and sign-up experience."
+  />
+  <meta name="theme-color" content="#02040c" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Lumen — Interactive Light Switch Auth" />
+  <meta
+    property="og:description"
+    content="Pull the brass cord or click the foreground Edison bulb to illuminate a 3D circular sign-in and sign-up portal."
+  />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/styles/main.css" />
+</head>
+<body data-lit="false">
+  <!-- Background studio wall & cast shadow behind the 3D circle -->
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+  <!-- Minimal top-right hardware controls -->
+  <aside class="hud-plate" aria-label="Lighting controls">
+    <button
+      type="button"
+      id="audio-toggle"
+      class="hud-icon-btn"
+      aria-label="Mute sound effects"
+      aria-pressed="false"
+      title="Toggle sound"
+    >
+      <svg class="icon-sound-on" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+      </svg>
+      <svg class="icon-sound-off" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <line x1="23" y1="9" x2="17" y2="15"></line>
+        <line x1="17" y1="9" x2="23" y2="15"></line>
+      </svg>
+    </button>
+
+    <button
+      type="button"
+      id="wall-switch"
+      class="wall-switch"
+      aria-label="Toggle light switch"
+      aria-pressed="false"
+      title="Toggle light (Space / L)"
+    >
+      <span class="switch-pilot" aria-hidden="true"></span>
+      <span class="switch-rocker" aria-hidden="true">
+        <span class="rocker-pip"></span>
+      </span>
+    </button>
+  </aside>
+
+  <!-- Center Stage -->
+  <main class="stage">
+    <div class="dark-whisper" id="dark-whisper" aria-live="polite">
+      <span class="whisper-dot" aria-hidden="true"></span>
+      <span>Pull the cord or click the bulb</span>
+    </div>
+
+    <!-- 3D Circular Portal -->
+    <section
+      id="auth-portal"
+      class="circle-stage"
+      aria-hidden="true"
+      inert
+    >
+      <div class="circle-disc" id="circle-disc" data-side="front">
+        <!-- 3D machined brass/obsidian cylinder rim slices visible during diameter flip -->
+        <div class="disc-rim" style="--rz: -6px;" aria-hidden="true"></div>
+        <div class="disc-rim" style="--rz: -4px;" aria-hidden="true"></div>
+        <div class="disc-rim" style="--rz: -2px;" aria-hidden="true"></div>
+        <div class="disc-rim" style="--rz: 0px;" aria-hidden="true"></div>
+        <div class="disc-rim" style="--rz: 2px;" aria-hidden="true"></div>
+        <div class="disc-rim" style="--rz: 4px;" aria-hidden="true"></div>
+        <div class="disc-rim" style="--rz: 6px;" aria-hidden="true"></div>
+
+        <!-- Front Face: Sign In -->
+        <div class="disc-face disc-face--front" id="front-face">
+          <div class="face-lighting" aria-hidden="true"></div>
+          <div class="face-inner-ring" aria-hidden="true"></div>
+
+          <div class="face-content" id="signin-content">
+            <h1 class="face-title">Welcome back</h1>
+
+            <div class="auth-feedback" id="login-feedback" role="status" aria-live="polite"></div>
+
+            <form id="form-login" class="circle-form" novalidate>
+              <div class="input-shell">
+                <svg class="field-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="4" width="20" height="16" rx="3"></rect>
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+                </svg>
+                <input
+                  id="login-email"
+                  name="email"
+                  type="email"
+                  autocomplete="email"
+                  placeholder="Email"
+                  aria-label="Email"
+                  required
+                />
+              </div>
+
+              <div class="input-shell">
+                <svg class="field-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="11" width="18" height="11" rx="2.5"></rect>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+                <input
+                  id="login-password"
+                  name="password"
+                  type="password"
+                  autocomplete="current-password"
+                  placeholder="Password"
+                  aria-label="Password"
+                  required
+                />
+                <button
+                  type="button"
+                  class="peek-btn"
+                  data-peek-for="login-password"
+                  aria-label="Show password"
+                >
+                  <svg class="eye-open" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                  <svg class="eye-closed" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"></path>
+                    <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c6.5 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"></path>
+                    <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61"></path>
+                    <line x1="2" y1="2" x2="22" y2="22"></line>
+                  </svg>
+                </button>
+              </div>
+
+              <button type="submit" class="primary-cta">
+                <span class="cta-sheen" aria-hidden="true"></span>
+                <span>Sign In</span>
+              </button>
+            </form>
+
+            <button type="button" id="to-signup-btn" class="flip-trigger">
+              New here? <span>Sign Up</span>
+            </button>
+          </div>
+
+          <!-- Clean Authenticated State (inside Front Face) -->
+          <div class="face-content session-content" id="session-view" hidden>
+            <div class="session-avatar" id="session-avatar">U</div>
+            <h1 class="face-title" id="session-greeting">Welcome</h1>
+            <p class="face-subtitle" id="session-email"></p>
+            <div class="session-actions">
+              <button type="button" id="signout-btn" class="secondary-btn">Sign Out</button>
+              <button type="button" id="extinguish-btn" class="primary-cta">
+                <span class="cta-sheen" aria-hidden="true"></span>
+                <span>Turn Off</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Back Face: Sign Up -->
+        <div class="disc-face disc-face--back" id="back-face" aria-hidden="true" inert>
+          <div class="face-lighting" aria-hidden="true"></div>
+          <div class="face-inner-ring" aria-hidden="true"></div>
+
+          <div class="face-content">
+            <h1 class="face-title face-title--compact">Make yourself at home</h1>
+            <p class="face-subtitle">Create an account in under a minute</p>
+
+            <div class="auth-feedback" id="signup-feedback" role="status" aria-live="polite"></div>
+
+            <form id="form-signup" class="circle-form circle-form--signup" novalidate>
+              <div class="input-shell">
+                <svg class="field-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="8" r="4"></circle>
+                  <path d="M20 21a8 8 0 1 0-16 0"></path>
+                </svg>
+                <input
+                  id="signup-name"
+                  name="name"
+                  type="text"
+                  autocomplete="name"
+                  placeholder="Full name"
+                  aria-label="Full name"
+                  required
+                />
+              </div>
+
+              <div class="input-shell">
+                <svg class="field-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="4" width="20" height="16" rx="3"></rect>
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+                </svg>
+                <input
+                  id="signup-email"
+                  name="email"
+                  type="email"
+                  autocomplete="email"
+                  placeholder="Email"
+                  aria-label="Email"
+                  required
+                />
+              </div>
+
+              <div class="input-shell">
+                <svg class="field-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="11" width="18" height="11" rx="2.5"></rect>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+                <input
+                  id="signup-password"
+                  name="password"
+                  type="password"
+                  autocomplete="new-password"
+                  placeholder="Password"
+                  aria-label="Password"
+                  required
+                />
+                <button
+                  type="button"
+                  class="peek-btn"
+                  data-peek-for="signup-password"
+                  aria-label="Show password"
+                >
+                  <svg class="eye-open" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                  <svg class="eye-closed" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"></path>
+                    <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c6.5 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"></path>
+                    <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61"></path>
+                    <line x1="2" y1="2" x2="22" y2="22"></line>
+                  </svg>
+                </button>
+              </div>
+
+              <div class="input-shell">
+                <svg class="field-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"></path>
+                  <path d="m9 12 2 2 4-4"></path>
+                </svg>
+                <input
+                  id="signup-confirm"
+                  name="confirm"
+                  type="password"
+                  autocomplete="new-password"
+                  placeholder="Confirm password"
+                  aria-label="Confirm password"
+                  required
+                />
+              </div>
+
+              <button type="submit" class="primary-cta">
+                <span class="cta-sheen" aria-hidden="true"></span>
+                <span>Sign Up</span>
+              </button>
+            </form>
+
+            <button type="button" id="to-login-btn" class="flip-trigger">
+              Already have an account? <span>Sign In</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Touch-friendly capture zone over the foreground bulb & pull-chain -->
+  <div id="bulb-touch-zone" class="bulb-touch-zone" aria-hidden="true"></div>
+
+  <!-- FOREGROUND Light Bulb, Pull Chain, Volumetric Rays & Floating Dust Motes -->
+  <canvas id="fg-canvas" aria-hidden="true"></canvas>
+
+  <noscript>
+    <div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#02040c;color:#f6f1e9;font-family:sans-serif;padding:24px;text-align:center;z-index:99;">
+      Please enable JavaScript to interact with the light switch and sign-in portal.
+    </div>
+  </noscript>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

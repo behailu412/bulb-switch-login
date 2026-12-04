@@ -1,0 +1,14 @@
+# Dependencies & Vercel local build artifacts
+node_modules/
+.vercel/
+
+# Environment & Logs
+.env
+.env.*
+*.log
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
